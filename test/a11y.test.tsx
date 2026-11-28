@@ -3,6 +3,7 @@ import { render, screen, fireEvent, act, cleanup } from "@testing-library/react"
 import { PayWithNaira } from "../src/PayWithNaira";
 import { CashOutToNaira } from "../src/CashOutToNaira";
 import { StatusTimeline } from "../src/StatusTimeline";
+import { LIGHT_THEME, DARK_THEME, type ThemeTokens } from "../src/theme";
 import {
   type Ramp,
   type WatchHandlers,
@@ -134,4 +135,54 @@ describe("Accessibility and Keyboard Navigation", () => {
     expect(alert.textContent).toContain("Expired");
     expect(alert.textContent).toContain("Session expired");
   });
+});
+
+function linearizeChannel(channel8Bit: number): number {
+  const srgb = channel8Bit / 255;
+  return srgb <= 0.03928 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+}
+
+function relativeLuminance(hex: string): number {
+  const clean = hex.replace("#", "");
+  const r = linearizeChannel(Number.parseInt(clean.slice(0, 2), 16));
+  const g = linearizeChannel(Number.parseInt(clean.slice(2, 4), 16));
+  const b = linearizeChannel(Number.parseInt(clean.slice(4, 6), 16));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrastRatio(foreground: string, background: string): number {
+  const l1 = relativeLuminance(foreground);
+  const l2 = relativeLuminance(background);
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+describe("Theme Token WCAG 2.1 AA Contrast", () => {
+  const themes: Array<{ name: string; tokens: ThemeTokens; surfaceBg: string }> = [
+    { name: "LIGHT_THEME", tokens: LIGHT_THEME, surfaceBg: "#ffffff" },
+    { name: "DARK_THEME", tokens: DARK_THEME, surfaceBg: "#111827" },
+  ];
+
+  for (const { name, tokens, surfaceBg } of themes) {
+    it(`${name} meets >= 4.5:1 contrast for primary button, retry button, failure title, link, and body text`, () => {
+      const pairs: Array<[string, string, string]> = [
+        ["primaryBtnText on primaryBtnBg", tokens.primaryBtnText, tokens.primaryBtnBg],
+        ["retryBtnText on retryBtnBg", tokens.retryBtnText, tokens.retryBtnBg],
+        ["failureTitle on failureBg", tokens.failureTitle, tokens.failureBg],
+        ["linkText on surfaceBg", tokens.linkText, surfaceBg],
+        ["text on surfaceBg", tokens.text, surfaceBg],
+        ["secondaryText on surfaceBg", tokens.secondaryText, surfaceBg],
+        ["mutedText on surfaceBg", tokens.mutedText, surfaceBg],
+      ];
+
+      for (const [label, fg, bg] of pairs) {
+        const ratio = contrastRatio(fg, bg);
+        expect(
+          ratio,
+          `${name} ${label} (${fg} on ${bg}) contrast ${ratio.toFixed(2)}:1 is below 4.5:1`
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+  }
 });

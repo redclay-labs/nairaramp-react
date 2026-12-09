@@ -149,9 +149,13 @@ export const STATUS_MAP: Record<TransactionStatus, StatusMapping> = {
   },
 };
 
+export const DEFAULT_PENDING_TRUST_HINT =
+  "To receive funds, please add a trustline for this asset in your Stellar wallet.";
+
 export interface StatusTimelineProps {
   status: TransactionStatus | string | undefined;
   message?: string;
+  pendingTrustHint?: string;
   labels?: Partial<Record<TimelineStep, string>>;
   failureLabels?: Partial<Record<FailureStatusLabel, string>>;
   theme?: ThemeMode;
@@ -223,6 +227,7 @@ function resolveStatusMapping(
 export function StatusTimeline({
   status,
   message,
+  pendingTrustHint,
   labels,
   failureLabels,
   theme = "system",
@@ -259,6 +264,11 @@ export function StatusTimeline({
   }
 
   const activeIndex = mapping.stepIndex;
+  const displayMessage =
+    message ??
+    (status === "pending_trust"
+      ? pendingTrustHint ?? DEFAULT_PENDING_TRUST_HINT
+      : undefined);
 
   return (
     <div className={className} style={{ ...containerStyle, color: tokens.text, ...style }}>
@@ -316,9 +326,9 @@ export function StatusTimeline({
           );
         })}
       </ol>
-      {message && (
+      {displayMessage && (
         <p style={{ ...messageTextStyle, color: tokens.mutedText }}>
-          {message}
+          {displayMessage}
         </p>
       )}
     </div>

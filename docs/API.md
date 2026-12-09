@@ -238,6 +238,8 @@ Visual progress timeline component displaying the 6 sequential steps of an on-ch
 interface StatusTimelineProps {
   status: TransactionStatus | string | undefined;
   message?: string;
+  stellarTransactionId?: string;
+  network?: "testnet" | "mainnet";
   labels?: Partial<Record<TimelineStep, string>>;
   failureLabels?: Partial<Record<FailureStatusLabel, string>>;
   theme?: ThemeMode;
@@ -248,6 +250,8 @@ interface StatusTimelineProps {
 
 - `status` *(required)*: Current transaction status from `@nairaramp/core`, a string (unrecognized values safely fall back to an `"Unknown status"` alert), or `undefined` (defaults to `"Started"` step active).
 - `message` *(optional)*: Human-readable status or error message from the anchor.
+- `stellarTransactionId` *(optional)*: On-chain 64-character hex Stellar transaction hash; when valid (verified via `getStellarExplorerUrl`), renders a safe external Stellar Expert link below the timeline. Invalid or missing hashes are ignored.
+- `network` *(optional)*: `"testnet" | "mainnet"` (defaults to `"testnet"`). Selects the Stellar Expert explorer network used for `stellarTransactionId`.
 - `labels` *(optional)*: Custom label map for translating timeline steps (pre-built dictionaries exported: `YORUBA_LABELS`, `HAUSA_LABELS`, `IGBO_LABELS`, `PIDGIN_LABELS`).
 - `failureLabels` *(optional)*: Custom label map for translating terminal failure labels (`"Refunded" | "Expired" | "No market" | "Too small" | "Too large" | "Error" | "Unknown status"`).
 - `theme` *(optional)*: `"light" | "dark" | "system"` (defaults to `"system"`).

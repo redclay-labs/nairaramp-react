@@ -1,3 +1,4 @@
+import { renderToString } from "react-dom/server";
 import { describe, it, expect, afterEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 import {
@@ -264,5 +265,68 @@ describe("StatusTimeline Component", () => {
       />
     );
     expect(screen.getByText("Ipo aimọ")).toBeTruthy();
+  });
+
+  it("renders a Stellar Expert link when stellarTransactionId is a valid 64-char hex hash", () => {
+    const validHash = "a".repeat(64);
+    const { rerender } = render(
+      <StatusTimeline
+        status="completed"
+        stellarTransactionId={validHash}
+        theme="light"
+      />
+    );
+    const link = screen.getByRole("link", { name: "View on Stellar Expert" });
+    expect(link.getAttribute("href")).toBe(
+      `https://stellar.expert/explorer/testnet/tx/${validHash}`
+    );
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+
+    rerender(
+      <StatusTimeline
+        status="completed"
+        stellarTransactionId={validHash}
+        network="mainnet"
+        theme="dark"
+      />
+    );
+    const mainnetLink = screen.getByRole("link", {
+      name: "View on Stellar Expert",
+    });
+    expect(mainnetLink.getAttribute("href")).toBe(
+      `https://stellar.expert/explorer/public/tx/${validHash}`
+    );
+  });
+
+  it("omits the Stellar Expert link when stellarTransactionId is undefined or invalid", () => {
+    const { rerender } = render(<StatusTimeline status="completed" />);
+    expect(screen.queryByRole("link")).toBeNull();
+
+    rerender(
+      <StatusTimeline status="completed" stellarTransactionId="not-a-valid-hash" />
+    );
+    expect(screen.queryByRole("link")).toBeNull();
+
+    rerender(
+      <StatusTimeline status="completed" stellarTransactionId={"g".repeat(64)} />
+    );
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
+  it("renders the Stellar Expert link cleanly during SSR (renderToString)", () => {
+    const validHash = "f".repeat(64);
+    const html = renderToString(
+      <StatusTimeline
+        status="completed"
+        stellarTransactionId={validHash}
+        network="mainnet"
+        theme="dark"
+      />
+    );
+    expect(html).toContain(
+      `https://stellar.expert/explorer/public/tx/${validHash}`
+    );
+    expect(html).toContain('rel="noopener noreferrer"');
   });
 });

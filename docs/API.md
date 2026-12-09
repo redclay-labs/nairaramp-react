@@ -29,7 +29,7 @@ Exported from `@nairaramp/react`:
   - `CashOutToNairaProps`
   - `UseRampQuoteOptions`, `UseRampQuoteResult`
   - `UseAnchorsOptions`, `UseAnchorsResult`, `SupportedSep`
-  - `StatusTimelineProps`, `TimelineStep`, `StatusMapping`, `StepStatusMapping`, `FailureStatusLabel`, `FailureStatusMapping`, `TIMELINE_STEPS`, `STATUS_MAP`
+  - `StatusTimelineProps`, `TimelineStep`, `StatusMapping`, `StepStatusMapping`, `FailureStatusLabel`, `FailureStatusMapping`, `TIMELINE_STEPS`, `STATUS_MAP`, `DEFAULT_PENDING_TRUST_HINT`
   - `YORUBA_LABELS`, `HAUSA_LABELS`, `IGBO_LABELS`, `PIDGIN_LABELS`
   - `ThemeMode`
 
@@ -238,6 +238,7 @@ Visual progress timeline component displaying the 6 sequential steps of an on-ch
 interface StatusTimelineProps {
   status: TransactionStatus | string | undefined;
   message?: string;
+  pendingTrustHint?: string;
   labels?: Partial<Record<TimelineStep, string>>;
   failureLabels?: Partial<Record<FailureStatusLabel, string>>;
   theme?: ThemeMode;
@@ -248,6 +249,7 @@ interface StatusTimelineProps {
 
 - `status` *(required)*: Current transaction status from `@nairaramp/core`, a string (unrecognized values safely fall back to an `"Unknown status"` alert), or `undefined` (defaults to `"Started"` step active).
 - `message` *(optional)*: Human-readable status or error message from the anchor.
+- `pendingTrustHint` *(optional)*: Custom guidance message displayed when `status` is `"pending_trust"` and no `message` is provided (defaults to `DEFAULT_PENDING_TRUST_HINT`, instructing the user to add a Stellar asset trustline in their wallet).
 - `labels` *(optional)*: Custom label map for translating timeline steps (pre-built dictionaries exported: `YORUBA_LABELS`, `HAUSA_LABELS`, `IGBO_LABELS`, `PIDGIN_LABELS`).
 - `failureLabels` *(optional)*: Custom label map for translating terminal failure labels (`"Refunded" | "Expired" | "No market" | "Too small" | "Too large" | "Error" | "Unknown status"`).
 - `theme` *(optional)*: `"light" | "dark" | "system"` (defaults to `"system"`).

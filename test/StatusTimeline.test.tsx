@@ -4,6 +4,7 @@ import {
   StatusTimeline,
   STATUS_MAP,
   TIMELINE_STEPS,
+  DEFAULT_PENDING_TRUST_HINT,
   YORUBA_LABELS,
   HAUSA_LABELS,
   IGBO_LABELS,
@@ -264,5 +265,48 @@ describe("StatusTimeline Component", () => {
       />
     );
     expect(screen.getByText("Ipo aimọ")).toBeTruthy();
+  });
+
+  it("shows default trustline guidance when status is pending_trust without a message", () => {
+    render(<StatusTimeline status="pending_trust" />);
+
+    const activeItem = screen.getByText("Sending on Stellar").closest("li");
+    expect(activeItem?.getAttribute("aria-current")).toBe("step");
+    expect(screen.getByText(DEFAULT_PENDING_TRUST_HINT)).toBeTruthy();
+  });
+
+  it("supports custom pendingTrustHint and gives precedence to anchor message", () => {
+    const customHint = "Open Lobstr and add the NGN asset trustline.";
+    const { rerender } = render(
+      <StatusTimeline status="pending_trust" pendingTrustHint={customHint} />
+    );
+
+    expect(screen.getByText(customHint)).toBeTruthy();
+    expect(screen.queryByText(DEFAULT_PENDING_TRUST_HINT)).toBeNull();
+
+    rerender(
+      <StatusTimeline
+        status="pending_trust"
+        pendingTrustHint={customHint}
+        message="Anchor-provided trustline instructions"
+      />
+    );
+
+    expect(
+      screen.getByText("Anchor-provided trustline instructions")
+    ).toBeTruthy();
+    expect(screen.queryByText(customHint)).toBeNull();
+  });
+
+  it("does not display trustline guidance for non-pending_trust statuses", () => {
+    render(
+      <StatusTimeline
+        status="pending_stellar"
+        pendingTrustHint="Custom trustline hint"
+      />
+    );
+
+    expect(screen.queryByText("Custom trustline hint")).toBeNull();
+    expect(screen.queryByText(DEFAULT_PENDING_TRUST_HINT)).toBeNull();
   });
 });

@@ -1,6 +1,7 @@
 import type { ReactElement, CSSProperties } from "react";
 import type { TransactionStatus } from "@nairaramp/core";
 import { useResolvedTheme, type ThemeMode } from "./theme";
+import { getStellarExplorerUrl } from "./utils";
 
 export type TimelineStep =
   | "Started"
@@ -152,6 +153,8 @@ export const STATUS_MAP: Record<TransactionStatus, StatusMapping> = {
 export interface StatusTimelineProps {
   status: TransactionStatus | string | undefined;
   message?: string;
+  stellarTransactionId?: string;
+  network?: "testnet" | "mainnet";
   labels?: Partial<Record<TimelineStep, string>>;
   failureLabels?: Partial<Record<FailureStatusLabel, string>>;
   theme?: ThemeMode;
@@ -220,9 +223,19 @@ function resolveStatusMapping(
   };
 }
 
+const explorerLinkStyle: CSSProperties = {
+  display: "inline-block",
+  marginTop: "10px",
+  fontSize: "13px",
+  fontWeight: 500,
+  textDecoration: "underline",
+};
+
 export function StatusTimeline({
   status,
   message,
+  stellarTransactionId,
+  network = "testnet",
   labels,
   failureLabels,
   theme = "system",
@@ -231,6 +244,7 @@ export function StatusTimeline({
 }: StatusTimelineProps): ReactElement {
   const tokens = useResolvedTheme(theme);
   const mapping = resolveStatusMapping(status);
+  const explorerUrl = getStellarExplorerUrl(stellarTransactionId, network);
 
   if (mapping.kind === "failure") {
     const failureText = failureLabels?.[mapping.label] ?? mapping.label;
@@ -320,6 +334,16 @@ export function StatusTimeline({
         <p style={{ ...messageTextStyle, color: tokens.mutedText }}>
           {message}
         </p>
+      )}
+      {explorerUrl && (
+        <a
+          href={explorerUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ ...explorerLinkStyle, color: tokens.linkText }}
+        >
+          View on Stellar Expert
+        </a>
       )}
     </div>
   );

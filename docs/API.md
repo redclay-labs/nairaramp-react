@@ -18,6 +18,7 @@ Exported from `@nairaramp/react`:
 - `CashOutToNaira`
 - `useRampQuote`
 - `useAnchors`
+- `AnchorSelector`
 - `StatusTimeline`
 - `ERROR_MESSAGES`, `getErrorMessage`
 - `getStellarExplorerUrl`
@@ -29,6 +30,7 @@ Exported from `@nairaramp/react`:
   - `CashOutToNairaProps`
   - `UseRampQuoteOptions`, `UseRampQuoteResult`
   - `UseAnchorsOptions`, `UseAnchorsResult`, `SupportedSep`
+  - `AnchorSelectorProps`
   - `StatusTimelineProps`, `TimelineStep`, `StatusMapping`, `StepStatusMapping`, `FailureStatusLabel`, `FailureStatusMapping`, `TIMELINE_STEPS`, `STATUS_MAP`
   - `YORUBA_LABELS`, `HAUSA_LABELS`, `IGBO_LABELS`, `PIDGIN_LABELS`
   - `ThemeMode`
@@ -455,3 +457,21 @@ function getStellarExplorerUrl(
 
 - `ERROR_MESSAGES` / `getErrorMessage`: Maps all 11 `@nairaramp/core` error codes to concise user-facing guidance with optional per-code overrides.
 - `getStellarExplorerUrl`: Validates a 64-character hex Stellar transaction hash and returns a Stellar Expert URL (`testnet` or `public`), or `undefined` if invalid.
+
+
+---
+
+## `AnchorSelector`
+
+Accessible dropdown component backed by `useAnchors` for selecting a Stellar anchor and viewing its `homeDomain` and supported assets.
+
+```tsx
+import { AnchorSelector } from "@nairaramp/react";
+
+<AnchorSelector
+  network="testnet"
+  sep="sep24"
+  value={selectedId}
+  onChange={(anchor) => setSelectedId(anchor?.id ?? "")}
+/>
+```

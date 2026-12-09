@@ -17,6 +17,7 @@ Exported from `@nairaramp/react`:
 - `useCashOutToNaira`
 - `CashOutToNaira`
 - `useRampQuote`
+- `QuotePreview`
 - `useAnchors`
 - `StatusTimeline`
 - `ERROR_MESSAGES`, `getErrorMessage`
@@ -28,6 +29,7 @@ Exported from `@nairaramp/react`:
   - `UseCashOutToNairaOptions`, `UseCashOutToNairaResult`, `CashOutToNairaPhase`
   - `CashOutToNairaProps`
   - `UseRampQuoteOptions`, `UseRampQuoteResult`
+  - `QuotePreviewProps`
   - `UseAnchorsOptions`, `UseAnchorsResult`, `SupportedSep`
   - `StatusTimelineProps`, `TimelineStep`, `StatusMapping`, `StepStatusMapping`, `FailureStatusLabel`, `FailureStatusMapping`, `TIMELINE_STEPS`, `STATUS_MAP`
   - `YORUBA_LABELS`, `HAUSA_LABELS`, `IGBO_LABELS`, `PIDGIN_LABELS`
@@ -455,3 +457,21 @@ function getStellarExplorerUrl(
 
 - `ERROR_MESSAGES` / `getErrorMessage`: Maps all 11 `@nairaramp/core` error codes to concise user-facing guidance with optional per-code overrides.
 - `getStellarExplorerUrl`: Validates a 64-character hex Stellar transaction hash and returns a Stellar Expert URL (`testnet` or `public`), or `undefined` if invalid.
+
+
+---
+
+## `QuotePreview`
+
+Accessible component that consumes `useRampQuote` to display live SEP-38 indicative rates, sell/buy amounts, fee breakdown, loading/error states, and a manual Refresh button.
+
+```tsx
+import { QuotePreview } from "@nairaramp/react";
+
+<QuotePreview
+  sellAsset="iso4217:NGN"
+  buyAsset="stellar:USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"
+  sellAmount="5000"
+  theme="light"
+/>
+```

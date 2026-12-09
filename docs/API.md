@@ -18,6 +18,7 @@ Exported from `@nairaramp/react`:
 - `CashOutToNaira`
 - `useRampQuote`
 - `useAnchors`
+- `useTransactionStatus`
 - `StatusTimeline`
 - `ERROR_MESSAGES`, `getErrorMessage`
 - `getStellarExplorerUrl`
@@ -29,6 +30,7 @@ Exported from `@nairaramp/react`:
   - `CashOutToNairaProps`
   - `UseRampQuoteOptions`, `UseRampQuoteResult`
   - `UseAnchorsOptions`, `UseAnchorsResult`, `SupportedSep`
+  - `UseTransactionStatusOptions`, `UseTransactionStatusResult`
   - `StatusTimelineProps`, `TimelineStep`, `StatusMapping`, `StepStatusMapping`, `FailureStatusLabel`, `FailureStatusMapping`, `TIMELINE_STEPS`, `STATUS_MAP`
   - `YORUBA_LABELS`, `HAUSA_LABELS`, `IGBO_LABELS`, `PIDGIN_LABELS`
   - `ThemeMode`
@@ -455,3 +457,36 @@ function getStellarExplorerUrl(
 
 - `ERROR_MESSAGES` / `getErrorMessage`: Maps all 11 `@nairaramp/core` error codes to concise user-facing guidance with optional per-code overrides.
 - `getStellarExplorerUrl`: Validates a 64-character hex Stellar transaction hash and returns a Stellar Expert URL (`testnet` or `public`), or `undefined` if invalid.
+
+
+---
+
+## `useTransactionStatus`
+
+React hook for resuming status polling on an existing SEP-24 `transactionId` (e.g. after a page reload) without starting a new deposit or withdrawal.
+
+```typescript
+import { useTransactionStatus } from "@nairaramp/react";
+
+const { status, transaction, stellarTransactionId, isTerminal, error, stop } =
+  useTransactionStatus({ transactionId: savedTxId });
+```
+
+### Options (`UseTransactionStatusOptions`)
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ramp` | `Ramp` | From `NairaRampProvider` | Optional explicit `Ramp` instance. |
+| `transactionId` | `string \| undefined` | Required | Existing SEP-24 transaction ID to watch. Polling pauses when undefined or blank. |
+| `enabled` | `boolean` | `true` | Set to `false` to pause watching. |
+
+### Return Value (`UseTransactionStatusResult`)
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `status` | `TransactionStatus \| string \| undefined` | Latest reported SEP-24 transaction status. |
+| `transaction` | `AnchorTransaction \| undefined` | Latest full transaction payload from the anchor. |
+| `stellarTransactionId` | `string \| undefined` | On-chain Stellar transaction hash when available. |
+| `isTerminal` | `boolean` | `true` once `status` reaches any terminal SEP-24 state. |
+| `error` | `NairaRampError \| undefined` | Error from the watcher or non-completed terminal state. |
+| `stop` | `() => void` | Immediately stops the active watcher and ignores stale callbacks. |

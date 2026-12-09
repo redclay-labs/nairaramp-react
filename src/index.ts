@@ -53,3 +53,8 @@ export {
 } from "./useAnchors";
 export { ERROR_MESSAGES, getErrorMessage } from "./errorMessages";
 export { getStellarExplorerUrl } from "./utils";
+export {
+  useTransactionStatus,
+  type UseTransactionStatusOptions,
+  type UseTransactionStatusResult,
+} from "./useTransactionStatus";
